@@ -4,7 +4,7 @@
   POST /api/excuse   {"deed": "..."}  ->  {"results": [...], "fallback": bool}
 
 The TypeSafe key stays in this process (TYPESAFE_API_KEY); the page never
-sees it. Binds to 127.0.0.1 only. The hosted site does not run this server:
+sees it. Binds to 127.0.0.1 only. The hosted site (navaltora.vercel.app) does not run this server:
 there api/excuse.py answers the same endpoint through handle_excuse() below.
 
 Answers are cached by deed, shared between all visitors. Two daily limits
