@@ -8,9 +8,9 @@ sees it. Binds to 127.0.0.1 only. The hosted site does not run this server:
 there api/excuse.py answers the same endpoint through handle_excuse() below.
 
 Answers are cached by deed, shared between all visitors. Two daily limits
-guard the Jev bill: DAILY_LIMIT questions per visitor (10; here the count
-restarts with the server, and DAILY_LIMIT=0 turns it off) and DAILY_TOTAL paid
-lookups for the whole site (hosted site only, unless set).
+guard the Jev bill: DAILY_LIMIT questions per visitor (10 on the hosted site,
+off here unless set) and DAILY_TOTAL paid lookups for the whole site. An
+answer served from the cache carries "cached": true.
 
 Usage:  python3 scripts/server.py [port]      (default 8613)
 """
@@ -138,7 +138,7 @@ def handle_excuse(
         key = f"ans:{tag}:{_digest(same)}"
         cached = store.get(key)
         if cached:
-            return 200, json.loads(cached)
+            return 200, {**json.loads(cached), "cached": True}
         if daily_total and store.incr(f"all:{day}", DAY_SECONDS) > daily_total:
             return 429, {"error": "closed"}
         answer = build_answer(deed, entries)
@@ -191,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.entries,
                 self.tag,
                 self.store,
-                int(os.environ.get("DAILY_LIMIT", "10")),
+                int(os.environ.get("DAILY_LIMIT", "0")),
                 int(os.environ.get("DAILY_TOTAL", "0")),
             )
         )
