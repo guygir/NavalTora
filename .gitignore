@@ -1,0 +1,7 @@
+__pycache__/
+.vercel
+.env*
+.DS_Store
+# source texts, rebuilt by scripts/build_corpus.py (43 MB)
+data/raw/
+data/corpus.jsonl

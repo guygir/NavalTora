@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נבל ברשות התורה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f0;
+    --card: #ffffff;
+    --ink: #1b2440;
+    --muted: #6f7488;
+    --line: #e7e1d3;
+    --navy: #1f2f5c;
+    --gold: #c8973a;
+    --gold-soft: #f3e6c8;
+    --serif: "Frank Ruhl Libre", "David", "Times New Roman", serif;
+    --sans: "Heebo", system-ui, "Arial Hebrew", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6;
+    background:
+      radial-gradient(900px 500px at 50% -10%, #fff 0%, transparent 70%),
+      var(--bg);
+  }
+  main {
+    max-width: 620px; min-height: 100%; margin: 0 auto; padding: 9vh 20px 32px;
+    display: flex; flex-direction: column;
+    transition: padding-top 0.45s ease;
+  }
+  main.answered { padding-top: 4vh; }
+
+  /* ---- header ---- */
+  header { text-align: center; margin-bottom: 30px; }
+  .toss {
+    display: block; margin: 0 auto 18px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+    filter: drop-shadow(0 10px 14px rgba(31, 47, 92, 0.22));
+    transition: margin 0.45s ease;
+  }
+  .toss.settle { animation: settle 0.7s ease-out; }
+  @keyframes settle {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.2) rotate(-9deg); }
+    55% { transform: scale(0.93) rotate(6deg); }
+    80% { transform: scale(1.04) rotate(-2deg); }
+    100% { transform: none; }
+  }
+  .kippa {
+    width: 104px; height: 104px; display: block;
+    animation: spin 28s linear infinite;
+    transition: width 0.45s ease, height 0.45s ease;
+  }
+  main.answered .toss { margin-bottom: 10px; }
+  main.answered .kippa { width: 64px; height: 64px; }
+  .kippa.busy { animation-duration: 0.9s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h1 {
+    font-family: var(--serif); font-weight: 900; font-size: clamp(2.1rem, 7vw, 3rem);
+    line-height: 1.1; margin: 0; letter-spacing: -0.01em; color: var(--navy);
+  }
+  .tagline { margin: 8px 0 0; color: var(--muted); }
+
+  /* ---- ask box ---- */
+  .ask {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 8px 8px 8px 8px; display: flex; align-items: flex-end; gap: 8px;
+    box-shadow: 0 8px 30px rgba(31, 47, 92, 0.07);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .ask:focus-within { border-color: var(--gold); box-shadow: 0 8px 30px rgba(200, 151, 58, 0.18); }
+  textarea {
+    flex: 1; min-height: 48px; max-height: 160px; resize: none; border: 0; outline: 0; background: transparent;
+    padding: 11px 14px; font: inherit; font-size: 1.08rem; color: inherit; line-height: 1.45;
+  }
+  textarea::placeholder { color: #a9adbb; }
+  .go {
+    flex: none; height: 48px; padding: 0 22px; border: 0; border-radius: 16px; cursor: pointer;
+    background: var(--navy); color: #fff; font: 500 1rem var(--sans);
+    transition: transform 0.12s, background 0.2s;
+  }
+  .go:hover { background: #17244a; }
+  .go:active { transform: scale(0.97); }
+  .go:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+  .chip {
+    border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer;
+    border-radius: 999px; padding: 5px 14px; font: 400 0.9rem var(--sans);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .chip:hover { background: var(--gold-soft); border-color: var(--gold-soft); color: var(--ink); }
+  main.answered .chips { display: none; }
+
+  #status { min-height: 1.6em; margin: 22px 0 6px; text-align: center; color: var(--muted); font-size: 0.95rem; }
+  #status.error { color: #a23b2a; }
+
+  /* ---- answer ---- */
+  article {
+    position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 34px 30px 22px; text-align: center;
+    box-shadow: 0 14px 40px rgba(31, 47, 92, 0.09);
+    animation: rise 0.45s ease both, thud 0.22s ease-out 0.72s;
+  }
+  @keyframes thud { 30% { transform: translate(-2px, 3px) rotate(-0.4deg); } 65% { transform: translate(1px, -1px); } }
+  /* the wax seal, stamped on the corner once the card has landed */
+  .seal {
+    position: absolute; top: -26px; left: -18px; width: 86px; height: 86px; pointer-events: none;
+    filter: drop-shadow(0 4px 5px rgba(90, 15, 10, 0.35));
+    transform: rotate(-12deg);
+    animation: stamp 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) 0.45s both;
+  }
+  .seal svg { display: block; width: 100%; height: 100%; }
+  .seal text { font-family: var(--serif); font-weight: 900; font-size: 25px; }
+  @keyframes stamp {
+    0% { opacity: 0; transform: rotate(-30deg) scale(2.8); }
+    85% { opacity: 1; transform: rotate(-12deg) scale(0.92); }
+    100% { opacity: 1; transform: rotate(-12deg) scale(1); }
+  }
+  /* the refusal: a big rubber stamp, shown when a visitor has asked too much for one day */
+  #refusal { padding: 44px 30px 30px; }
+  .refused {
+    display: inline-block; margin: 0 0 30px; padding: 2px 30px 8px;
+    border: 5px solid #ab271d; border-radius: 16px; outline: 2px solid #ab271d; outline-offset: 4px;
+    color: #ab271d; font-family: var(--serif); font-weight: 900; font-size: clamp(2.8rem, 13vw, 4.6rem); line-height: 1.2;
+    opacity: 0.88; transform: rotate(-12deg);
+    animation: stamp 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) 0.45s both;
+  }
+  #refusal .ruling { margin-bottom: 6px; }
+  .ghost.done { animation: done 0.6s ease; }
+  @keyframes done { 30% { background: var(--gold-soft); transform: scale(1.08); } }
+  article[hidden] { display: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .source {
+    display: inline-block; margin: 0 0 14px; padding: 3px 14px; border-radius: 999px;
+    background: var(--gold-soft); color: #7a5a17; font-size: 0.85rem; font-weight: 500;
+  }
+  blockquote {
+    margin: 0 0 10px; font-family: var(--serif); font-weight: 700; color: var(--navy);
+    font-size: clamp(1.55rem, 5.2vw, 2.1rem); line-height: 1.35; text-wrap: balance;
+  }
+  .meaning { margin: 0 auto 22px; max-width: 30em; color: var(--muted); font-size: 0.95rem; text-wrap: pretty; }
+  .divider { width: 44px; height: 3px; border-radius: 3px; background: var(--gold); margin: 0 auto 20px; }
+  .ruling {
+    margin: 0 auto 26px; max-width: 28em; font-family: var(--serif); font-size: 1.22rem; line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .ghost {
+    border: 0; background: transparent; color: var(--navy); cursor: pointer; text-decoration: none;
+    padding: 7px 14px; border-radius: 12px; font: 500 0.92rem var(--sans);
+    transition: background 0.2s;
+  }
+  .ghost:hover { background: #f1eee6; }
+  .ghost[hidden] { display: none; }
+
+  footer { margin-top: auto; padding-top: 44px; text-align: center; color: #9a9eac; font-size: 0.82rem; }
+  footer a { color: inherit; }
+  footer .me { margin-top: 8px; display: flex; justify-content: center; gap: 18px; }
+  footer .me a { display: inline-flex; align-items: center; gap: 5px; }
+  footer .me svg { width: 13px; height: 13px; fill: currentColor; }
+
+
+  @media (max-width: 480px) {
+    main { padding-top: 6vh; }
+    .kippa { width: 84px; height: 84px; }
+    .seal { width: 72px; height: 72px; top: -24px; left: -12px; }
+    article { padding: 26px 18px 16px; }
+    .go { padding: 0 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kippa { animation: none; }
+    .kippa.busy { animation: spin 2.4s linear infinite; }
+    article, .seal, .refused, .toss.settle, .ghost.done { animation: none; }
+    main, .kippa, .toss { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main id="main">
+  <header>
+    <!-- A knitted kippa seen from above. It turns slowly, fast while searching, and gets a push each time it is clicked. -->
+    <button type="button" class="toss" id="toss" aria-label="סיבוב הכיפה">
+    <svg class="kippa" id="kippa" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="58" fill="#1f2f5c"/>
+      <circle cx="60" cy="60" r="58" fill="none" stroke="#16224a" stroke-width="2"/>
+      <!-- outer knitted band -->
+      <circle cx="60" cy="60" r="49" fill="none" stroke="#fff" stroke-width="9"/>
+      <circle cx="60" cy="60" r="49" fill="none" stroke="#c8973a" stroke-width="9" stroke-dasharray="12.83 12.83"/>
+      <circle cx="60" cy="60" r="54.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3"/>
+      <circle cx="60" cy="60" r="43.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3"/>
+      <!-- inner band -->
+      <circle cx="60" cy="60" r="29" fill="none" stroke="#7fa3e0" stroke-width="5" stroke-dasharray="7.59 7.59"/>
+      <!-- seams -->
+      <g stroke="#31457e" stroke-width="1.2">
+        <line x1="60" y1="60" x2="60" y2="20"/><line x1="60" y1="60" x2="94.6" y2="40"/>
+        <line x1="60" y1="60" x2="94.6" y2="80"/><line x1="60" y1="60" x2="60" y2="100"/>
+        <line x1="60" y1="60" x2="25.4" y2="80"/><line x1="60" y1="60" x2="25.4" y2="40"/>
+      </g>
+      <!-- centre -->
+      <circle cx="60" cy="60" r="11" fill="#c8973a"/>
+      <circle cx="60" cy="60" r="11" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3"/>
+      <circle cx="60" cy="60" r="3" fill="#1f2f5c"/>
+    </svg>
+    </button>
+    <h1>נבל ברשות התורה</h1>
+    <p class="tagline">ספר מה עשית. נמצא לך היתר.</p>
+  </header>
+
+  <form id="form">
+    <div class="ask">
+      <label for="deed" class="visually-hidden">מה עשית?</label>
+      <textarea id="deed" rows="1" maxlength="300" placeholder="מה עשית?" required autofocus></textarea>
+      <button type="submit" class="go" id="submit">התר לי</button>
+    </div>
+    <div class="chips" aria-label="דוגמאות">
+      <button type="button" class="chip">נפרדתי בווטסאפ</button>
+      <button type="button" class="chip">שרפתי את ארוחת הערב</button>
+      <button type="button" class="chip">לקחתי עטים מהמשרד</button>
+      <button type="button" class="chip">דילגתי על חדר הכושר</button>
+    </div>
+  </form>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <article id="card" hidden>
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="wax" cx="36%" cy="30%" r="78%">
+            <stop offset="0" stop-color="#dc4a3c"/><stop offset="0.55" stop-color="#ab271d"/><stop offset="1" stop-color="#7c1610"/>
+          </radialGradient>
+        </defs>
+        <path id="blob" fill="url(#wax)"/>
+        <circle cx="50.6" cy="50.8" r="33" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.6"/>
+        <circle cx="50" cy="50" r="33" fill="none" stroke="#6c110c" stroke-width="1.6"/>
+        <text x="50.7" y="59.3" text-anchor="middle" fill="rgba(255,255,255,0.32)">הותר</text>
+        <text x="50" y="58.5" text-anchor="middle" fill="#4a0906">הותר</text>
+      </svg>
+    </div>
+    <p class="source" id="source"></p>
+    <blockquote id="quote"></blockquote>
+    <p class="meaning" id="meaning"></p>
+    <div class="divider" aria-hidden="true"></div>
+    <p class="ruling" id="ruling"></p>
+    <div class="actions">
+      <button type="button" class="ghost" id="next">היתר אחר</button>
+      <button type="button" class="ghost" id="copy">העתק</button>
+      <button type="button" class="ghost" id="shot">צלם</button>
+      <a class="ghost" id="link" target="_blank" rel="noopener">המקור המלא</a>
+    </div>
+  </article>
+
+  <article id="refusal" hidden>
+    <div class="refused">לא הותר</div>
+    <p class="ruling" id="reason"></p>
+  </article>
+
+  <footer>
+    סאטירה. הציטוטים אמיתיים, הפסקים מומצאים. ·
+    <a href="https://he.wikipedia.org/wiki/נבל_ברשות_התורה" target="_blank" rel="noopener">מאין השם?</a>
+    <div class="me" dir="ltr">
+      <a href="https://guygir.github.io/portfolio/" target="_blank" rel="noopener">About</a>
+      <a href="https://github.com/guygir" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a href="https://www.linkedin.com/in/guy-girmonsky-661b61247/" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.15C0 .51.53 0 1.18 0h13.64C15.47 0 16 .51 16 1.15v13.7c0 .64-.53 1.15-1.18 1.15H1.18C.53 16 0 15.49 0 14.85V1.15zm4.94 12.25V6.17H2.54v7.23h2.4zM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.7-.52-1.24-1.34-1.24-.82 0-1.36.54-1.36 1.24 0 .7.52 1.25 1.32 1.25h.02zm4.91 8.22V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.87h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.19v.03h-.02l.02-.03V6.17H6.27c.03.68 0 7.23 0 7.23h2.38z"/></svg>LinkedIn</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const form = $("form"), deed = $("deed"), submit = $("submit"), status = $("status"), card = $("card");
+  const WAITING = ["מעיינים בספרים…", "שואלים את חכמי הדור…", "מחפשים קל וחומר…", "מדקדקים בלשון הכתוב…"];
+  const ERRORS = {
+    empty: "צריך לכתוב מה עשית.",
+    too_long: "קצר יותר, בבקשה: עד 300 תווים.",
+    upstream: "לא הצלחנו להגיע אל חכמי הדור. נסו שוב בעוד רגע.",
+  };
+  // Daily limits, answered by the server with status 429.
+  const REFUSALS = {
+    limit: "ביקשת יותר מדי היום! תבוא מחר",
+    closed: "נגמרו ההיתרים להיום! תבוא מחר",
+  };
+  // Shown in copied text and on saved images. Replace with the public address once there is one.
+  const SITE = location.host;
+  let results = [], index = 0, question = "", timer = null;
+
+  function show(i) {
+    const r = results[i];
+    $("source").textContent = r.label;
+    $("quote").textContent = "״" + r.quote + "״";
+    $("meaning").textContent = r.meaning;
+    $("ruling").textContent = r.ruling;
+    $("link").href = r.url;
+    $("next").hidden = results.length < 2;
+    $("copy").textContent = "העתק";
+    card.hidden = true;            // restart the entrance animation
+    void card.offsetWidth;
+    card.hidden = false;
+    sound("paper", 0.5);
+  }
+
+  function refuse(code) {
+    status.textContent = "";
+    $("reason").textContent = REFUSALS[code] || REFUSALS.limit;
+    $("refusal").hidden = false;
+    sound("paper", 0.5);
+  }
+
+  // The seal's outline: a slightly uneven blob, used on the card and in the picture.
+  const SEAL_BLOB = "M95.9 50.0 L97.0 54.1 L96.7 58.2 L94.9 62.0 L92.3 65.4 L89.5 68.4 L87.1 71.4 L85.0 74.5 L83.0 77.7 L80.6 80.6 L77.8 83.2 L74.9 85.6 L71.8 87.8 L68.6 89.9 L65.0 91.3 L61.2 91.8 L57.3 91.6 L53.6 91.3 L50.0 91.6 L46.3 92.6 L42.2 94.0 L38.0 94.7 L34.0 94.1 L30.3 92.2 L27.2 89.5 L24.3 86.7 L21.5 84.0 L18.8 81.2 L16.2 78.3 L14.0 75.2 L12.0 71.9 L10.1 68.6 L8.1 65.3 L6.5 61.7 L5.9 57.8 L6.4 53.8 L7.9 50.0 L9.3 46.4 L10.1 43.0 L9.9 39.3 L9.6 35.3 L9.7 31.2 L10.9 27.4 L12.9 24.0 L15.5 21.1 L18.3 18.3 L21.3 15.8 L24.4 13.5 L27.8 11.6 L31.4 10.1 L34.9 8.6 L38.4 6.8 L42.1 4.9 L45.9 3.6 L50.0 3.6 L53.9 5.0 L57.5 7.3 L60.8 9.7 L64.1 11.4 L67.5 12.4 L71.2 13.3 L74.8 14.6 L78.1 16.5 L81.0 19.0 L83.6 21.8 L86.1 24.7 L88.2 27.9 L89.8 31.4 L90.8 35.2 L91.5 38.9 L92.5 42.5 L94.1 46.1Z";
+  $("blob").setAttribute("d", SEAL_BLOB);
+
+  // The kippa: a wobble when the search ends, and a push of speed each time it is clicked.
+  const toss = $("toss");
+  function play(name) {
+    toss.classList.remove("settle");
+    void toss.offsetWidth;
+    toss.classList.add(name);
+  }
+  toss.addEventListener("animationend", () => toss.classList.remove("settle"));
+
+  // Sound. Browsers only allow it after the visitor has touched the page, so the
+  // audio is switched on by the first tap or key press.
+  let audio = null, whir = null;
+  function wake() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audio) audio = new Ctx();
+    if (audio.state === "suspended") audio.resume();
+    loadClips();
+  }
+  addEventListener("pointerdown", wake);
+  addEventListener("keydown", wake);
+
+  function noise(seconds) {
+    const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * seconds), audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    return source;
+  }
+
+  // The spinning sound: rushing air plus a low hum, both rising with the speed.
+  function startWhir() {
+    const air = noise(2), band = audio.createBiquadFilter(), hum = audio.createOscillator();
+    const airGain = audio.createGain(), humGain = audio.createGain(), out = audio.createGain();
+    air.loop = true;
+    band.type = "bandpass"; band.Q.value = 1.4;
+    hum.type = "triangle";
+    airGain.gain.value = 1; humGain.gain.value = 0.35; out.gain.value = 0;
+    air.connect(band).connect(airGain).connect(out);
+    hum.connect(humGain).connect(out);
+    out.connect(audio.destination);
+    air.start(); hum.start();
+    whir = { band, hum, out };
+  }
+  function tuneWhir(lag = 0.05) {
+    if (!audio || !whir) return;
+    const level = boost / 180, now = audio.currentTime;   // 0 at rest, 1 at top speed
+    whir.band.frequency.setTargetAtTime(300 + 2600 * level, now, lag);
+    whir.hum.frequency.setTargetAtTime(70 + 260 * level, now, lag);
+    whir.out.gain.setTargetAtTime(0.16 * Math.sqrt(level), now, lag);
+  }
+
+  // Recorded sounds (web/sfx): fetched once the audio is on, then played by name.
+  const clips = {};
+  let clipsWanted = false;
+  function loadClips() {
+    if (clipsWanted || !audio) return;
+    clipsWanted = true;
+    for (const name of ["stamp", "camera", "paper"]) {
+      fetch(`/sfx/${name}.mp3`)
+        .then((reply) => reply.arrayBuffer())
+        .then((bytes) => audio.decodeAudioData(bytes))
+        .then((clip) => { clips[name] = clip; })
+        .catch(() => {});   // a missing sound just stays silent
+    }
+  }
+  function sound(name, volume) {
+    if (!audio || audio.state !== "running" || !clips[name]) return;
+    const source = audio.createBufferSource(), gain = audio.createGain();
+    source.buffer = clips[name];
+    gain.gain.value = volume;
+    source.connect(gain).connect(audio.destination);
+    source.start();
+  }
+  const stampSound = () => sound("stamp", 0.8);
+
+  // The seal touches down 255ms into its animation; the sound is sent a little
+  // ahead of that, since audio takes a moment to reach the speakers.
+  let stampTimer = null;
+  for (const stamped of document.querySelectorAll(".seal, .refused")) {
+    stamped.addEventListener("animationstart", () => {
+      clearTimeout(stampTimer);
+      stampTimer = setTimeout(stampSound, 150);
+    });
+  }
+
+  // Each click adds speed, which then drains away like a spun top slowing down.
+  let boost = 0, coasting = false;
+  function coast() {
+    const spin = $("kippa").getAnimations()[0];
+    boost *= 0.97;
+    if (boost < 0.05) boost = 0;
+    if (spin) spin.playbackRate = 1 + boost;
+    tuneWhir();
+    coasting = boost > 0;
+    if (coasting) requestAnimationFrame(coast);
+  }
+  toss.addEventListener("click", () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    boost = Math.min(boost + 45, 180);
+    wake();
+    if (audio && !whir) startWhir();
+    tuneWhir(0.006);   // jump to the new speed at once, so the sound starts with the click
+    if (!coasting) { coasting = true; requestAnimationFrame(coast); }
+  });
+
+  function setBusy(busy) {
+    submit.disabled = busy;
+    if (!busy && $("kippa").classList.contains("busy")) play("settle");
+    $("kippa").classList.toggle("busy", busy);
+    clearInterval(timer);
+    if (busy) {
+      let n = 0;
+      status.className = "";
+      status.textContent = WAITING[0];
+      timer = setInterval(() => { status.textContent = WAITING[++n % WAITING.length]; }, 1600);
+    }
+  }
+
+  function fail(code) {
+    status.className = "error";
+    status.textContent = ERRORS[code] || ERRORS.upstream;
+  }
+
+  function grow() {
+    deed.style.height = "auto";
+    deed.style.height = Math.min(deed.scrollHeight, 160) + "px";
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = deed.value.trim();
+    if (!text) return fail("empty");
+    card.hidden = true;
+    $("refusal").hidden = true;
+    $("main").classList.add("answered");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/excuse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deed: text }),
+      });
+      const data = await response.json();
+      setBusy(false);
+      if (response.status === 429) return refuse(data.error);
+      if (!response.ok) throw new Error(data.error || "upstream");
+      results = data.results; index = 0; question = text;
+      status.textContent = data.fallback ? "היתר מדויק לא נמצא, אבל כלל אחד תמיד עומד לרשותך:" : "";
+      show(0);
+    } catch (error) {
+      setBusy(false);
+      fail(error.message);
+    }
+  });
+
+  deed.addEventListener("input", grow);
+  deed.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
+  });
+  document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => {
+    deed.value = chip.textContent;
+    grow();
+    form.requestSubmit();
+  }));
+  $("next").addEventListener("click", () => { index = (index + 1) % results.length; show(index); });
+  $("copy").addEventListener("click", async () => {
+    const r = results[index];
+    const text = `שאלה: ${question}\nתשובה (${r.label}): ״${r.quote}״\n${r.ruling}\n\nרוצים למצוא תירוץ גם לעצמכם? היכנסו ל-${SITE}`;
+    try { await navigator.clipboard.writeText(text); $("copy").textContent = "הועתק"; }
+    catch { $("copy").textContent = "ההעתקה נכשלה"; }
+  });
+
+  // ---- "צלם": draw the answer as a picture, with the site's name on top ----
+  function wrap(ctx, text, font, maxWidth) {
+    ctx.font = font;
+    const lines = []; let line = "";
+    for (const word of text.split(/\s+/)) {
+      const longer = line ? line + " " + word : word;
+      if (line && ctx.measureText(longer).width > maxWidth) { lines.push(line); line = word; } else line = longer;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function kippaImage() {
+    const svg = $("kippa").cloneNode(true);
+    svg.removeAttribute("class"); svg.removeAttribute("id");
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svg.setAttribute("width", "240"); svg.setAttribute("height", "240");
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image); image.onerror = reject;
+      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.outerHTML);
+    });
+  }
+
+  async function snapshot() {
+    const r = results[index];
+    const T = { bg: "#faf7f0", card: "#ffffff", ink: "#1b2440", muted: "#6f7488", title: "#1f2f5c", accent: "#c8973a", line: "#e7e1d3" };
+    const SERIF = '"Frank Ruhl Libre", David, serif', SANS = 'Heebo, "Arial Hebrew", sans-serif';
+    const F = {
+      title: `900 68px ${SERIF}`, question: `400 32px ${SANS}`, source: `500 30px ${SANS}`,
+      quote: `700 62px ${SERIF}`, meaning: `400 32px ${SANS}`, ruling: `400 40px ${SERIF}`, site: `400 28px ${SANS}`,
+    };
+    await Promise.all(Object.values(F).map((font) => document.fonts.load(font, "א")));
+
+    const W = 1080, PAD = 60, INNER = 60, textWidth = W - 2 * (PAD + INNER);
+    const canvas = document.createElement("canvas"), measure = canvas.getContext("2d");
+    const ops = []; let y = PAD;
+    const text = (string, font, color, lineHeight, width = textWidth) => {
+      for (const line of wrap(measure, string, font, width)) {
+        const at = y + lineHeight / 2;
+        ops.push((ctx) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(line, W / 2, at); });
+        y += lineHeight;
+      }
+    };
+
+    // the watermark: kippa and name
+    const kippa = await kippaImage().catch(() => null);
+    if (kippa) {
+      const at = y;
+      ops.push((ctx) => ctx.drawImage(kippa, W / 2 - 60, at, 120, 120));
+      y += 120 + 18;
+    }
+    text("נבל ברשות התורה", F.title, T.title, 84, W - 2 * PAD);
+    y += 26;
+    text("שאלה: " + question, F.question, T.muted, 46, W - 2 * PAD - 40);
+    y += 64;
+
+    // the card
+    const cardTop = y; y += INNER;
+    measure.font = F.source;
+    const labelWidth = measure.measureText(r.label).width, pillTop = y;
+    ops.push((ctx) => {
+      ctx.fillStyle = "#f3e6c8"; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(W / 2 - labelWidth / 2 - 26, pillTop, labelWidth + 52, 52, 26);
+      else ctx.rect(W / 2 - labelWidth / 2 - 26, pillTop, labelWidth + 52, 52);
+      ctx.fill();
+      ctx.font = F.source; ctx.fillStyle = "#7a5a17"; ctx.fillText(r.label, W / 2, pillTop + 27);
+    });
+    y += 52 + 26;
+    text("״" + r.quote + "״", F.quote, T.title, 84);
+    y += 14;
+    text(r.meaning, F.meaning, T.muted, 48);
+    y += 30;
+    const ruleTop = y;
+    ops.push((ctx) => { ctx.fillStyle = T.accent; ctx.fillRect(W / 2 - 40, ruleTop, 80, 5); });
+    y += 5 + 30;
+    text(r.ruling, F.ruling, T.ink, 62);
+    y += INNER;
+    const cardBottom = y;
+    y += 28;
+    text(SITE, F.site, T.muted, 38);
+    y += PAD - 14;
+
+    canvas.width = W; canvas.height = Math.ceil(y);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, canvas.height);
+    ctx.fillStyle = T.card; ctx.strokeStyle = T.line; ctx.lineWidth = 2; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(PAD, cardTop, W - 2 * PAD, cardBottom - cardTop, 36);
+    else ctx.rect(PAD, cardTop, W - 2 * PAD, cardBottom - cardTop);
+    ctx.fill(); ctx.stroke();
+    ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const op of ops) op(ctx);
+
+    // the seal, on the card's corner
+    ctx.save();
+    ctx.translate(PAD + 34, cardTop + 34); ctx.rotate(-12 * Math.PI / 180); ctx.scale(1.7, 1.7); ctx.translate(-50, -50);
+    const wax = ctx.createRadialGradient(36, 30, 0, 50, 50, 60);
+    wax.addColorStop(0, "#dc4a3c"); wax.addColorStop(0.55, "#ab271d"); wax.addColorStop(1, "#7c1610");
+    ctx.shadowColor = "rgba(90, 15, 10, 0.35)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = wax; ctx.fill(new Path2D(SEAL_BLOB));
+    ctx.shadowColor = "transparent";
+    const ring = (dx, dy, color) => { ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(50 + dx, 50 + dy, 33, 0, 2 * Math.PI); ctx.stroke(); };
+    ring(0.6, 0.8, "rgba(255,255,255,0.3)"); ring(0, 0, "#6c110c");
+    ctx.font = `900 25px ${SERIF}`; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "rgba(255,255,255,0.32)"; ctx.fillText("הותר", 50.7, 59.3);
+    ctx.fillStyle = "#4a0906"; ctx.fillText("הותר", 50, 58.5);
+    ctx.restore();
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
+  function save(blob) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob); link.download = "heter.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  }
+
+  // Puts the picture on the clipboard, ready to paste. The clipboard call is made before
+  // the picture is ready, because Safari only allows it directly inside the click.
+  // A browser that cannot copy pictures saves the file instead.
+  $("shot").addEventListener("click", async () => {
+    const button = $("shot"), picture = snapshot();
+    sound("camera", 0.6);
+    try {
+      if (!navigator.clipboard || !window.ClipboardItem) throw new Error("no picture clipboard");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": picture })]);
+    } catch {
+      try { save(await picture); } catch { return; }
+    }
+    button.classList.remove("done"); void button.offsetWidth; button.classList.add("done");
+  });
+  window.__snapshot = snapshot;  // used when checking the picture by hand
+</script>
+</body>
+</html>

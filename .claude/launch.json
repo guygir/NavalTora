@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tora-excuses",
+      "runtimeExecutable": "zsh",
+      "runtimeArgs": ["-ic", "python3 scripts/server.py 8613"],
+      "port": 8613
+    }
+  ]
+}

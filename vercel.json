@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "web",
+  "functions": {
+    "api/excuse.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{data/raw/**,data/corpus.jsonl,data/probe_results.json,web/**,PLAN.md}"
+    }
+  }
+}

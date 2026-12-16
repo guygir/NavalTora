@@ -1,0 +1,6 @@
+data/raw
+data/corpus.jsonl
+data/probe_results.json
+PLAN.md
+.claude
+__pycache__
