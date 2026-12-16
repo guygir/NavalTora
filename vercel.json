@@ -7,7 +7,7 @@
   "functions": {
     "api/excuse.py": {
       "maxDuration": 60,
-      "excludeFiles": "{data/raw/**,data/corpus.jsonl,data/probe_results.json,web/**,PLAN.md}"
+      "excludeFiles": "{data/raw/**,data/corpus.jsonl,web/**,README.md}"
     }
   }
 }

@@ -6,36 +6,6 @@ from typesafe_sdk import Noul
 
 MODEL = "jev-1.14.0"
 
-RERANK_QUESTIONS = {
-    # Topical overlap between the deed and the source.
-    "same_activity": Noul(
-        instructions="Does `source` mention the same kind of activity as `deed`?",
-        criteria={
-            "true": "The source talks about an activity or situation of the same kind as what the person did.",
-            "false": "The source is about a different subject from what the person did.",
-        },
-    ),
-    # The direct question. Compared against same_activity in the probe.
-    "usable_excuse": Noul(
-        instructions="Could a person jokingly quote `source` to excuse `deed`?",
-        criteria={
-            "true": "Quoted out of context, the source sounds like it permits or praises what the person did.",
-            "false": "Even out of context, the source has nothing to say about what the person did.",
-        },
-    ),
-    # A property of the source alone: can it be read as an endorsement?
-    "endorses_action": Noul(
-        instructions="Read on its own, does `source` tell people to do something or praise doing it?",
-        criteria={
-            "true": "The source commands, permits or praises an action.",
-            "false": "The source forbids an action, or only describes events.",
-        },
-    ),
-}
-
-# Step one, used with data/excuses.json. State: {"deed": ...}.
-# One question per entry, all sent together in one request; the entry's
-# situation list (its excuses_en) is written into the question itself.
 FITS_CRITERIA = {
     "true": "What the person did is the same kind of thing as at least one listed situation.",
     "false": "What the person did is unlike every listed situation.",
