@@ -1,7 +1,7 @@
 """The hosted site's only server code: POST /api/excuse, run by Vercel.
 
 Same logic as the local server (scripts/server.py, handle_excuse). Needs
-TYPESAFE_API_KEY and a connected Upstash Redis database in the project's
+TYPESAFE_API_KEY and a connected Redis database in the project's
 environment. Without the database it refuses to answer, because nothing would
 then limit the Jev bill.
 """
