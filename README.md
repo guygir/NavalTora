@@ -8,7 +8,7 @@ The quotes are real and cited. The rulings are invented, and written in advance:
 
 ## How it works
 
-- **Content:** `data/excuses.json` holds 268 hand-picked sources. Each has the Hebrew quote, its meaning, a list of situations it could "excuse" (in English), and one or two pre-written rulings.
+- **Content:** `data/excuses.json` holds 285 hand-picked sources. Each has the Hebrew quote, its meaning, a list of situations it could "excuse" (in English), and one or two pre-written rulings.
 - **Front end:** `web/index.html`, a single static file. No framework, no build step.
 - **Server:** one function, `POST /api/excuse`, which holds the API key and does the matching.
 - **Storage:** a Redis database for the answer cache and the daily counters.
@@ -17,7 +17,7 @@ The quotes are real and cited. The rulings are invented, and written in advance:
 
 Matching is done by [TypeSafe](https://typesafe.ai)'s Jev model, which answers typed questions with probabilities and cannot write text.
 
-1. **Fit.** One request asks 268 yes/no questions at once, one per source: does the deed fit these situations? Sources scoring below 0.7 are dropped; the best six go on.
+1. **Fit.** One request asks 285 yes/no questions at once, one per source: does the deed fit these situations? Sources scoring below 0.7 are dropped; the best six go on.
 2. **Compare.** Several sources usually pass with near-identical scores, so a second request compares the shortlist side by side and asks which the deed is the clearest example of. That sets the order.
 3. **Ruling.** For a source with both a specific and a generic ruling, one more yes/no question decides which applies.
 4. **Fallback.** If nothing scores 0.7, a catch-all source is shown and labelled as such.
@@ -33,7 +33,7 @@ All question wording lives in `scripts/questions.py`.
 ### Trade-offs
 
 - Rulings are pre-written, so they are reliable but not tailored to the exact deed.
-- Coverage is limited to the 268 sources; anything else gets the catch-all.
+- Coverage is limited to the 285 sources; anything else gets the catch-all.
 - Every source is asked about on every deed. That is cheap at this size and avoids a search step that could miss the right source; it would need rethinking at thousands of sources.
 
 ### Cost controls
@@ -54,6 +54,7 @@ All question wording lives in `scripts/questions.py`.
 | `scripts/questions.py` | All question wording |
 | `scripts/store.py` | Cache and counters (Redis, or memory locally) |
 | `scripts/build_corpus.py`, `scripts/check_excuses.py` | Rebuild the source texts and check the quotes against them |
+| `scripts/audit.py`, `data/audit_deeds.txt` | Coverage audit: runs about 300 everyday and serious deeds through the matching to find gaps (about 35 US cents a run) |
 
 ## Run locally
 
